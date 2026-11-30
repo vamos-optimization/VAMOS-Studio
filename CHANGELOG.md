@@ -10,6 +10,16 @@ Works with VAMOS 1.5 (1.5.3 or later).
 
 ### Added
 
+- **Comparative studies**, as Validation in Evolver-Studio, in a section of their own, **Compare**; the
+  menu is grouped by workflow: Explore, Solve (one run or a series), Compare (studies), Learn:
+  - **Compare › New study** compares contenders (algorithms with their default configuration or
+    another one) on several problems, with the same budget, seeds and population for all, many
+    independent runs each, in the background. Each run is measured as it ends.
+  - **Compare › Study analysis** analyzes a study, while it runs or once it has ended, against a pivot or
+    all against all: Wilcoxon rank-sum tests and A12 per problem (Holm or Benjamini-Hochberg),
+    Friedman's and Iman and Davenport's tests and Demšar's critical difference plot over all the
+    problems, boxplots, the median fronts, and downloads (LaTeX tables, the runs, and SAES 2's CSV
+    format). With the mean per problem, its ranking statistics match SAES 2.1.1's.
 - **Reference vectors from a file for NSGA-III and RVEA** (VAMOS 1.5): in New run, instead of
   VAMOS's Das-Dennis lattice, one of jMetal's weight vector files that VAMOS ships for the
   problem's number of objectives (`W3D_91.dat`, `W3D_100.dat`, ...) or the user's own file (one
@@ -19,7 +29,7 @@ Works with VAMOS 1.5 (1.5.3 or later).
   series, Explore › Quality indicators): VAMOS's approximation (moocore's Rphi-FWE+, 100,000
   samples, deterministic) is offered first from five objectives, where the exact hypervolume can
   take minutes; the values say when HV and NHV are approximate.
-- The app's shell: a home page and the Explore, Optimize and Analyze sections, organized as
+- The app's shell: a home page and the Explore, Solve and Compare sections, organized as
   Transept's, in a menu along the top with Material icons.
 - **The VAMOS logo and colors**: the logo heads the menu and the home page, its V is the tab's
   icon, and the theme takes its colors (blue to teal on navy) and typefaces (Montserrat and IBM
@@ -30,7 +40,7 @@ Works with VAMOS 1.5 (1.5.3 or later).
 - **Home** as a panel of the studio: the front of the latest run (live while it runs, with a link to
   the Monitor; once finished, over its reference front with its HV and IGD+ and a link to Results;
   DTLZ2's front before any run), a first run in one click (NSGA-II on ZDT1, followed in the
-  Monitor), the pages grouped by section as in Transept (Explore, Optimize and Analyze numbered
+  Monitor), the pages grouped by section as in Transept (Explore, Solve and Compare numbered
   as the steps of a study, then Learn), each section with what it has now, next to first steps, the
   news of this changelog and the four latest runs, one line each with their state.
 - **Explore › Algorithms** (prototype): the parameter space of NSGA-II for real-coded problems
@@ -50,11 +60,11 @@ Works with VAMOS 1.5 (1.5.3 or later).
   and jMetal's license. VAMOS 1.1's ZDT samples are inaccurate (up to 0.0146 off the true front
   for ZDT4, whose bounds are wrong too); jMetal's lie on the true fronts. Explore › Problems and
   Explore › Quality indicators say where each front comes from.
-- **Optimize › New run**: choose a ZDT problem and NSGA-II, adjust its configuration from the
+- **Solve › New run**: choose a ZDT problem and NSGA-II, adjust its configuration from the
   default one in a form built from its grammar (only the active parameters are shown, and the
   changes and the equivalent command line are listed), set the evaluations and the seed, and
   launch the run in the background, as a worker process that survives the browser.
-- **Optimize › Monitor**: follow a run live (generation, evaluations, elapsed time and its front
+- **Solve › Monitor**: follow a run live (generation, evaluations, elapsed time and its front
   over the reference front), stop it keeping what it found, or cancel it; see why a run failed or
   was interrupted. With an external archive, the live front is the archive, which is what the run
   returns; otherwise, the non-dominated front of the population. The caption says which.
@@ -162,10 +172,10 @@ Works with VAMOS 1.5 (1.5.3 or later).
   pausing a chosen time every chosen number of generations, with an estimate of what the pauses
   add. The front is reported before each pause; the pauses change the runtime, never the results.
   The Monitor refreshes twice a second.
-- **Optimize › History**: every run with its state, problem, algorithm, budget and seed; open one
+- **Solve › History**: every run with its state, problem, algorithm, budget and seed; open one
   in the monitor or in the results; delete runs, after confirming, to a trash from where they can
   be restored, or empty it for good. Active runs cannot be deleted: cancel them first.
-- **Analyze › Results**: the front of a run with its knee and extremes, its quality indicators,
+- **Solve › Results**: the front of a run with its knee and extremes, its quality indicators,
   its solutions (downloadable as FUN.csv and VAR.csv), and its details: evaluations, runtime,
   configuration, the specification VAMOS resolved, and a check of VAMOS's run artifact.
 - Runs are kept in `solve-runs/` (or `$VAMOS_STUDIO_RUNS`), each with VAMOS's run artifact.
