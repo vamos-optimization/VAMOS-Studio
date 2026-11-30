@@ -134,7 +134,7 @@ count = int(
         value=1,
         step=1,
         help="Runs of the same configuration with consecutive seeds, from the seed above: a "
-        "series, analyzed together in Analyze › Results.",
+        "series, analyzed together in Solve › Results.",
     )
 )
 parallel = int(

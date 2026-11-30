@@ -1,4 +1,4 @@
-"""Tests for the Optimize and Analyze pages, through the app's navigation (Streamlit's AppTest).
+"""Tests for the Solve pages (New run, Monitor, History, Results), through the app's navigation.
 
 A run is launched from New run as a user would, and then followed in the other pages.
 """

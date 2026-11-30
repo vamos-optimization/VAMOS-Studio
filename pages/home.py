@@ -11,7 +11,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from vamos_studio import charts, ui
-from vamos_studio.backend import runs, vamos_version
+from vamos_studio.backend import runs, study, vamos_version
 from vamos_studio.backend.catalogue import (
     algorithm_entries,
     algorithm_label,
@@ -40,11 +40,11 @@ GRADIENT = [[0.0, "#2F87E0"], [1.0, "#1BA89A"]]
 GRID_COLOURS = {False: "#D6E2EE", True: "#24364A"}
 SECTIONS_PER_ROW = 2
 # The sections that are steps of a study, numbered in this order on the home page, as in Transept.
-STEPS = ("Explore", "Optimize", "Analyze")
+STEPS = ("Explore", "Solve", "Compare")
 SECTION_ICONS = {
     "Explore": ":material/travel_explore:",
-    "Optimize": ":material/rocket_launch:",
-    "Analyze": ":material/insights:",
+    "Solve": ":material/rocket_launch:",
+    "Compare": ":material/leaderboard:",
     "Learn": ":material/school:",
 }
 RECENT_RUNS = 4
@@ -288,13 +288,14 @@ def section_state(name: str, summary: Activity) -> str:
             f"{plural(len(algorithm_entries()), 'algorithm')} · {plural(problems, 'problem')} · "
             f"{plural(len(available_indicators()), 'quality indicator')}"
         )
-    if name == "Optimize":
+    if name == "Solve":
         return (
             f"{running_now(summary)} running · {plural(summary.total, 'run')} · "
-            f"{plural(summary.series_count, 'series', 'series')}"
+            f"{plural(summary.series_count, 'series', 'series')} · "
+            f"{summary.finished:,} with results"
         )
-    if name == "Analyze":
-        return f"{plural(summary.finished, 'run')} with results"
+    if name == "Compare":
+        return plural(len(study.list_studies(runs.runs_directory())), "study", "studies")
     written = sum(item.available for item in TUTORIALS)
     return f"{plural(written, 'tutorial')}, with notebooks"
 

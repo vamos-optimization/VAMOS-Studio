@@ -164,7 +164,7 @@ def _render_harder_problem() -> None:
 
 def _render_your_turn() -> None:
     st.markdown(
-        "Now do it yourself, in **Optimize › New run**:\n\n"
+        "Now do it yourself, in **Solve › New run**:\n\n"
         "1. In **1. Problem**, choose **ZDT4**.\n"
         "2. In **2. Algorithm**, keep **NSGA-II**. **3. Configuration** shows its default "
         "configuration, which you can change.\n"

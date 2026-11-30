@@ -72,7 +72,7 @@ SECTIONS = (
         ),
     ),
     Section(
-        "Optimize",
+        "Solve",
         (
             Page(
                 "pages/new_run.py",
@@ -86,8 +86,8 @@ SECTIONS = (
                 "pages/monitor.py",
                 "Monitor",
                 ":material/monitor_heart:",
-                "Follow a run live, with its front as it evolves; stop it keeping what it found, "
-                "or cancel it.",
+                "Follow a run or a series live, with its front as it evolves; stop it keeping what "
+                "it found, or cancel it.",
                 available=True,
             ),
             Page(
@@ -98,11 +98,6 @@ SECTIONS = (
                 "or in the results.",
                 available=True,
             ),
-        ),
-    ),
-    Section(
-        "Analyze",
-        (
             Page(
                 "pages/results.py",
                 "Results",
@@ -110,6 +105,30 @@ SECTIONS = (
                 "The front a run found, with its knee and extremes, its quality indicators, its "
                 "solutions to download, and how VAMOS ran it; for a series of independent runs, "
                 "their fronts and union and their indicators with median, spread and best run.",
+                available=True,
+            ),
+        ),
+    ),
+    Section(
+        "Compare",
+        (
+            Page(
+                "pages/new_study.py",
+                "New study",
+                ":material/science:",
+                "Compare algorithms, or configurations of one, on several problems: every "
+                "contender runs on every problem with the same budget and seeds, many times, in "
+                "the background.",
+                available=True,
+            ),
+            Page(
+                "pages/studies.py",
+                "Study analysis",
+                ":material/leaderboard:",
+                "The analysis of a study: which contender is better, on which problems and by how "
+                "much (Wilcoxon and A12, against a pivot or all against all), their ranking over "
+                "all the problems with Demšar's critical difference plot, and tables in LaTeX and "
+                "for SAES.",
                 available=True,
             ),
         ),

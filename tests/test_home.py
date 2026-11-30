@@ -74,8 +74,8 @@ class TestHomePage:
         # Assert
         assert [heading.split(" ", 2)[2] for heading in sections] == [
             "1 · Explore",
-            "2 · Optimize",
-            "3 · Analyze",
+            "2 · Solve",
+            "3 · Compare",
             "Learn",
         ]
 
