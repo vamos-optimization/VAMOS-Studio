@@ -20,6 +20,7 @@ import sys
 import threading
 import time
 from collections import deque
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
@@ -273,30 +274,87 @@ def move_to_trash(series: Series) -> int:
     return len(existing)
 
 
-def drive(series: Series, poll_seconds: float = POLL_SECONDS) -> None:
-    """Launch the runs of a series, keeping at most `parallel` active, until none is left."""
-    pending = deque(series.seeds)
+@dataclass(slots=True, frozen=True)
+class Job:
+    """A run to launch: its identifier, its request and the snapshot of its approximate front.
+
+    Attributes:
+        name: The run's identifier.
+        request: What it runs.
+        snapshot_from: A directory with the copy of the approximate front it is measured with, if
+            it is measured with one.
+    """
+
+    name: str
+    request: SolveRequest
+    snapshot_from: Path | None = None
+
+
+def drive_jobs(
+    jobs: Iterable[Job],
+    parent: Path,
+    parallel: int,
+    should_end: Callable[[], bool],
+    started: Callable[[Job], None],
+    finished: Callable[[runs.SolveRun], None] | None = None,
+    poll_seconds: float = POLL_SECONDS,
+) -> None:
+    """Launch runs, keeping at most `parallel` active, until none is left or `should_end()`.
+
+    Series and studies run their runs with it.
+
+    Args:
+        jobs: The runs to launch, in order.
+        parent: The runs directory.
+        parallel: How many runs may be active at a time.
+        should_end: Whether to launch no more runs (cancelled or stopped by the user).
+        started: Called once a run is launched, to record it.
+        finished: Called with each run once it is no longer active, if given.
+        poll_seconds: How often the runs are checked.
+    """
+    pending = deque(jobs)
     active: list[runs.SolveRun] = []
-    snapshot = series.directory if series.request.reference_front == "approximate" else None
     while True:
-        active = [run for run in active if runs.state(run).active]
-        if _is_cancelled(series) or _is_stop_requested(series):
+        still_active = []
+        for run in active:
+            if runs.state(run).active:
+                still_active.append(run)
+            elif finished is not None:
+                finished(run)
+        active = still_active
+        if should_end():
             return
-        while pending and len(active) < series.parallel:
-            seed = pending.popleft()
-            request = dataclasses.replace(series.request, seed=seed)
+        while pending and len(active) < parallel:
+            job = pending.popleft()
             try:
                 run = runs.launch(
-                    request, series.runs_directory, name=series.run_id(seed), snapshot_from=snapshot
+                    job.request, parent, name=job.name, snapshot_from=job.snapshot_from
                 )
             except FileExistsError as error:  # someone used the identifier in the meantime
                 print(error, flush=True)
                 continue
-            (series.directory / f"started_{seed}").touch()
+            started(job)
             active.append(run)
         if not pending and not active:
             return
         time.sleep(poll_seconds)
+
+
+def drive(series: Series, poll_seconds: float = POLL_SECONDS) -> None:
+    """Launch the runs of a series, keeping at most `parallel` active, until none is left."""
+    snapshot = series.directory if series.request.reference_front == "approximate" else None
+    seeds = {series.run_id(seed): seed for seed in series.seeds}
+    drive_jobs(
+        (
+            Job(series.run_id(seed), dataclasses.replace(series.request, seed=seed), snapshot)
+            for seed in series.seeds
+        ),
+        series.runs_directory,
+        series.parallel,
+        lambda: _is_cancelled(series) or _is_stop_requested(series),
+        lambda job: (series.directory / f"started_{seeds[job.name]}").touch(),
+        poll_seconds=poll_seconds,
+    )
 
 
 def _is_active(series: Series) -> bool:
