@@ -19,13 +19,11 @@ from vamos_studio.backend.catalogue import (
     reference_front,
     reference_front_source,
 )
-from vamos_studio.backend.upstream.parameter_space import Parameter, ParameterSpace
 from vamos_studio.backend.upstream.vamos_bridge import builtin_space, population
-from vamos_studio.configuration_form import active_fields, changes, configuration_of
 from vamos_studio.live_view import estimated_generations, pause_overhead
-from vamos_studio.parameter_tree import format_value
 from vamos_studio.population_notes import objective_notes, population_notes
 from vamos_studio.problem_form import render_problem_arguments
+from vamos_studio.run_form import render_configuration, render_reference_vectors
 
 DEFAULT_EVALUATIONS = 25000
 DEFAULT_SEED = 1
@@ -39,81 +37,6 @@ st.info(
     "The run goes on in the background: follow it in the Monitor, and analyze it in Results.",
     icon=":material/construction:",
 )
-
-
-def widget_key(space: ParameterSpace, name: str) -> str:
-    return f"new_run.{space.name}.{name}"
-
-
-def current_values(space: ParameterSpace) -> dict[str, object]:
-    """The form's value of every parameter: what the user set, or the default."""
-    return {
-        parameter.name: st.session_state.get(widget_key(space, parameter.name), parameter.default)
-        for parameter in space.all_parameters()
-    }
-
-
-def reset_to_default(space: ParameterSpace) -> None:
-    for parameter in space.all_parameters():
-        st.session_state[widget_key(space, parameter.name)] = parameter.default
-
-
-def render_parameter(space: ParameterSpace, parameter: Parameter, depth: int) -> None:
-    key = widget_key(space, parameter.name)
-    st.session_state.setdefault(key, parameter.default)
-    label = ("↳ " * depth) + parameter.display_name
-    help_text = f"`{parameter.name}`. {parameter.description}"
-    if parameter.type == "categorical":
-        st.selectbox(label, parameter.values, key=key, format_func=format_value, help=help_text)
-    elif parameter.type == "boolean":
-        st.checkbox(label, key=key, help=help_text)
-    elif parameter.type == "int":
-        st.number_input(
-            label,
-            min_value=int(parameter.low),
-            max_value=int(parameter.high),
-            step=1,
-            key=key,
-            help=help_text,
-        )
-    else:
-        st.number_input(
-            label,
-            min_value=float(parameter.low),
-            max_value=float(parameter.high),
-            step=(parameter.high - parameter.low) / 100,
-            format="%g",
-            key=key,
-            help=help_text,
-        )
-
-
-def render_configuration(space: ParameterSpace):
-    """The configuration form; returns the configuration it describes."""
-    st.button(
-        "Reset to the default configuration",
-        on_click=reset_to_default,
-        args=(space,),
-        icon=":material/restart_alt:",
-    )
-    fields = active_fields(space, current_values(space))
-    columns = st.columns(2)
-    for index, field in enumerate(fields):
-        with columns[index % 2]:
-            render_parameter(space, field.parameter, field.depth)
-    configuration = configuration_of(space, current_values(space))
-    changed = changes(configuration)
-    if changed:
-        st.caption(
-            "Changed from the default: "
-            + ", ".join(
-                f"`{c.name}` {format_value(c.default)} → {format_value(c.value)}" for c in changed
-            )
-        )
-    else:
-        st.caption("This is the default configuration.")
-    st.code(configuration.to_cli(), language="bash", wrap_lines=True)
-    return configuration
 
 
 def render_reference_front(problem, n_var: int, n_obj: int, problem_kwargs: dict):
@@ -144,58 +67,6 @@ def render_reference_front(problem, n_var: int, n_obj: int, problem_kwargs: dict
         "of the runs added to it. Manage it in Explore › Problems.",
     )
     return choice, contribute
-
-
-LATTICE = "lattice"
-VECTOR_OPTIONS = {
-    LATTICE: "Das-Dennis lattice (VAMOS's default)",
-    vector_files.PACKAGED: "A weight vector file shipped with VAMOS",
-    vector_files.USER_FILE: "Your own file",
-}
-
-
-def render_reference_vectors(algorithm: str, n_obj: int) -> dict | None:
-    """Where NSGA-III and RVEA take their reference vectors from; None for VAMOS's lattice."""
-    label = "NSGA-III" if algorithm == "nsgaiii" else "RVEA"
-    shipped = vector_files.packaged_files(n_obj)
-    options = [LATTICE, vector_files.USER_FILE]
-    if shipped:
-        options.insert(1, vector_files.PACKAGED)
-    choice = st.radio(
-        "Reference vectors",
-        options,
-        format_func=VECTOR_OPTIONS.get,
-        horizontal=True,
-        key=f"new_run.vectors.{algorithm}.{n_obj}",
-        help=f"{label} builds its reference vectors as a Das-Dennis lattice. As in jMetal and "
-        "Evolver, it can start from a file of weight vectors instead: one of jMetal's files that "
-        "VAMOS ships, or your own. With a file, the population is its number of vectors.",
-    )
-    if choice == LATTICE:
-        return None
-    if choice == vector_files.PACKAGED:
-        name = st.selectbox(
-            f"File for {n_obj} objectives",
-            shipped,
-            key=f"new_run.vectors.file.{n_obj}",
-            help="jMetal's weight vector files, named W<objectives>D_<vectors>.dat.",
-        )
-        return vector_files.packaged(name)
-    upload = st.file_uploader(
-        f"A file of weight vectors with {n_obj} components each",
-        type=["dat", "csv", "txt"],
-        key=f"new_run.vectors.upload.{algorithm}.{n_obj}",
-        help="One vector per line, its components separated by spaces or commas; each vector "
-        "non-negative and summing to 1.",
-    )
-    if upload is None:
-        st.info("Choose a file to launch the run with it.", icon=":material/upload_file:")
-        return {}
-    try:
-        return vector_files.uploaded(upload.name, upload.getvalue(), n_obj)
-    except ValueError as error:
-        st.error(f"{upload.name} cannot be used: {error}")
-        return {}
 
 
 problems = [entry for entry in problem_entries() if entry.available]
