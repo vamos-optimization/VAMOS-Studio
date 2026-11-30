@@ -6,7 +6,7 @@ with.
 
 ## 0.1.0 (unreleased)
 
-Works with VAMOS 1.5 (1.5.0 or later).
+Works with VAMOS 1.5 (1.5.3 or later).
 
 ### Added
 
